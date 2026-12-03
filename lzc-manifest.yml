@@ -7,7 +7,6 @@ application:
   run_as: "1000:1000"
   public_path:
     - /
-    - "!/__lazycat_setup"
   entries:
     - id: setup
       title: 连接设备
