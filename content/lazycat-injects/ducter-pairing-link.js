@@ -10,7 +10,7 @@
     paragraph.dataset.lazycatPairing = "";
     const link = document.createElement("a");
     link.href = "/__lazycat_setup";
-    link.textContent = "使用懒猫管理员账号连接";
+    link.textContent = "在懒猫中查看配对码";
     paragraph.append(link);
     form.after(paragraph);
   }

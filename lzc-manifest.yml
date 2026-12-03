@@ -9,12 +9,12 @@ application:
     - /
     - "!/__lazycat_setup"
   entries:
-    - id: main
-      title: 打开 Ducter
-      path: /app
     - id: setup
       title: 连接设备
       path: /__lazycat_setup
+    - id: main
+      title: 打开 Ducter
+      path: /app
   environment:
     - HOME=/lzcapp/var/home
     - DUCTER_HOST=127.0.0.1
@@ -24,6 +24,7 @@ application:
     - location: /__lazycat_setup
       backend: http://127.0.0.1:8180/
       backend_launch_command: /bin/sh /lzcapp/pkg/content/pairing/start.sh
+      disable_trim_location: true
     - location: /
       backend: http://127.0.0.1:8080/
       backend_launch_command: /usr/local/bin/start-ducter
@@ -34,14 +35,14 @@ application:
       auth_required: false
       when: ["/*"]
       do:
-        # A gateway request is always remote to Ducter. Only the authenticated ingress may authorize setup.
+        # A gateway request is always remote to Ducter.
         - src: |
             ctx.headers.set("X-Forwarded-Host", "{{ .S.AppDomain }}");
-            ctx.headers.del("X-Ducter-LazyCat-Admin");
-            if (ctx.request.path === "/__lazycat_setup" && ctx.safe_uid &&
-                ctx.headers.get("X-HC-User-Role") === "ADMIN" &&
-                ctx.headers.get("X-HC-User-ID") === ctx.safe_uid) {
-              ctx.headers.set("X-Ducter-LazyCat-Admin", "1");
+            if (ctx.request.path === "/" && ctx.request.method === "GET") {
+              ctx.response.send(302, "", {
+                location: "/__lazycat_setup", headers: { "Cache-Control": "no-store" }
+              });
+              return;
             }
     - id: ducter-pairing-link
       on: browser
@@ -101,8 +102,8 @@ application:
               query: "", use_target_host: true, timeout_ms: 120000, on_fail: "error"
             });
 usage: |
-  用微服管理员账号打开 Ducter，首次选择「使用懒猫管理员账号连接」→「连接此浏览器」。
-  连接手机或 Mac 时，打开应用的「连接设备」入口生成配对码。在 Ducter 客户端输入页面上的服务器地址和配对码。每台设备使用独立的配对码，10 分钟内有效。
-  如需在 Mac 上执行任务，连接后在 Ducter 的「你的设备」中启用「让这台 Mac 也做事」，并在这台 Mac 上登录所需的 AI Agent。
-  微服上的 Home 负责保存和同步。执行 AI 任务所需的 Agent 在 Worker 设备上安装和登录。
+  用微服管理员账号打开 Ducter，页面会显示服务器地址和配对码。浏览器可直接点击「连接此浏览器」，手机端可填写这组地址和配对码。
+  要让电脑执行任务，把配对页上的 ducter worker 命令复制到这台电脑运行，并在电脑上安装和登录所需的 AI Agent。
+  每个配对码只能用一次，10 分钟内有效。连接下一台设备时，点击「生成新配对码」。已配对的浏览器可从启动器选择「打开 Ducter」。
+  微服上的 Home 负责保存和同步。
   登录懒猫后，网页附件和保存支持懒猫网盘。手机原生客户端使用设备自身的文件选择器。
