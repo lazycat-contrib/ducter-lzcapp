@@ -27,7 +27,7 @@ images:
     sort: semver
     tag_regex: '^\d+\.\d+\.\d+$'
     delivery:
-      mode: lazycat
+      mode: mirror
 
 release:
   github_repository: wey-gu/ducter
@@ -42,7 +42,7 @@ release:
 
 stores:
   official:
-    enabled: true
+    enabled: false
     skip_if_version_exists: true
     create_if_missing: true
     application:
