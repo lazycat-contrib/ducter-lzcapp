@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>连接设备 · Ducter</title>
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    :root { color-scheme: light dark; font: 100%/1.6 system-ui, sans-serif; }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; background: light-dark(#f5f4ef, #171819); color: light-dark(#242923, #f4f6ef); }
+    main { box-sizing: border-box; width: min(calc(100% - 2rem), 30rem); margin-block: 1.5rem; padding: clamp(1.25rem, 5vw, 2.25rem); border: 1px solid light-dark(#dadbd2, #4b5048); border-radius: 1.25rem; background: light-dark(#fffefb, #212421); }
+    h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.25; margin: 0 0 .75rem; }
+    p, dl { margin: 0 0 1rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0 0 .75rem; }
+    img { width: 3rem; height: 3rem; margin-block-end: .75rem; }
+    nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: center; }
+    a { display: inline-flex; align-items: center; min-block-size: 3rem; color: inherit; text-underline-offset: .2em; }
+    .primary { padding-inline: 1rem; border-radius: .65rem; font-weight: 600; text-decoration: none; color: light-dark(#fff, #182618); background: light-dark(#3e5741, #bddeb0); }
+    :focus-visible { outline: 2px solid light-dark(#155c35, #c6e9be); outline-offset: 3px; }
+    code { font-size: .95rem; overflow-wrap: anywhere; user-select: all; }
+    .code { display: block; font-size: 1.65rem; font-weight: 700; letter-spacing: .06em; }
+    .command { margin: 0; padding: .65rem .75rem; border-radius: .5rem; white-space: pre-wrap; background: light-dark(#eeeee6, #343a32); }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/favicon.ico" width="48" height="48" alt="">
+    <h1>连接设备</h1>
+    <p {{messageHidden}}>{{message}}</p>
+    <div {{pairingHidden}}>
+      <p>在手机端填写以下地址和配对码。配对码 10 分钟内有效，仅可使用一次。</p>
+      <dl>
+        <dt>服务器地址</dt>
+        <dd><code>{{address}}</code></dd>
+        <dt>一次性配对码</dt>
+        <dd><code class="code">{{code}}</code></dd>
+        <dt>在要执行任务的电脑上运行</dt>
+        <dd><pre class="command"><code>ducter worker {{address}} --code {{code}}</code></pre></dd>
+      </dl>
+    </div>
+    <nav aria-label="Ducter 连接选项">
+      <a class="primary" href="{{pairingLink}}" {{pairingHidden}}>连接此浏览器</a>
+      <a href="/__lazycat_setup" {{retryHidden}}>{{retryLabel}}</a>
+      <a href="/">打开 Ducter</a>
+    </nav>
+  </main>
+</body>
+</html>

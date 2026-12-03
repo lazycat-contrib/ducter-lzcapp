@@ -8,16 +8,17 @@ application:
   public_path:
     - /
   entries:
-    - id: setup
-      title: 连接设备
-      path: /__lazycat_setup
     - id: main
       title: 打开 Ducter
-      path: /app
+      path: /
+    - id: setup
+      title: 生成配对码
+      path: /__lazycat_setup
   environment:
     - HOME=/lzcapp/var/home
     - DUCTER_HOST=127.0.0.1
     - DUCTER_PORT=8080
+    - DUCTER_LOCAL_TRUST=off
     - DUCTER_PUBLIC_URL=https://{{ .S.AppDomain }}
   upstreams:
     - location: /__lazycat_setup
@@ -29,20 +30,6 @@ application:
       backend_launch_command: /usr/local/bin/start-ducter
       fix_websocket_header: true
   injects:
-    - id: ducter-public-ingress
-      on: request
-      auth_required: false
-      when: ["/*"]
-      do:
-        # A gateway request is always remote to Ducter.
-        - src: |
-            ctx.headers.set("X-Forwarded-Host", "{{ .S.AppDomain }}");
-    - id: ducter-pairing-link
-      on: browser
-      auth_required: false
-      when: ["/app", "/app/", "/pair"]
-      do:
-        - src: file:///lzcapp/pkg/content/lazycat-injects/ducter-pairing-link.js
     - id: ducter-file-picker
       on: browser
       auth_required: true
@@ -95,7 +82,7 @@ application:
               query: "", use_target_host: true, timeout_ms: 120000, on_fail: "error"
             });
 usage: |
-  用微服管理员账号从懒猫启动器打开 Ducter 的「连接设备」，查看服务器地址和一次性配对码。
+  用微服管理员账号从懒猫启动器打开 Ducter 的「生成配对码」，查看服务器地址和一次性配对码。
   在发码页可点击「连接此浏览器」。从公开网址访问的浏览器可在 Ducter 网页填写配对码，手机端可填写服务器地址和配对码。
   要让电脑执行任务，把配对页上的 ducter worker 命令复制到这台电脑运行，并在电脑上安装和登录所需的 AI Agent。
   每个配对码只能用一次，10 分钟内有效。连接下一台设备时，点击「生成新配对码」。已配对的浏览器可从启动器选择「打开 Ducter」。
