@@ -1,7 +1,7 @@
 application:
   subdomain: ducter
-  # upstream: ghcr.io/dockers-x/ducter:0.1.154
-  image: registry.lazycat.cloud/czyt/dockers-x/ducter:c3302a50b260d3ba
+  # upstream: ghcr.io/dockers-x/ducter:0.1.155
+  image: registry.lazycat.cloud/czyt/dockers-x/ducter:de629b8ac653f005
   multi_instance: false
   background_task: true
   run_as: "1000:1000"
