@@ -4,10 +4,11 @@ Ducter Home 在懒猫微服后台运行，集中保存对话、任务和设备�
 
 ## 配对和使用
 
-1. 启动应用，在应用容器里执行 `ducter pair`。开发或部署时，也可在本仓库运行 `lzc-cli project exec -w / -t false -- ducter pair`。
-2. 在浏览器或 Ducter 手机端打开配对链接，或手动输入微服上显示的应用 HTTPS 地址和配对码。每个配对码可使用一次，10 分钟内有效。
-3. 在另一台电脑上安装 Ducter，并生成独立的配对码，运行 `ducter worker <应用 HTTPS 地址> --code <配对码>`。在这台电脑安装并登录 Codex、Claude Code 等所需 Agent，再从 Ducter 界面选择它执行任务。
-4. 如需让 Home 上的 Ducter 直接回复聊天，可在界面填写支持的模型 API Key。Ducter 会在需要时准备 pi 的运行环境。 [上游部署指南](https://github.com/wey-gu/ducter/tree/main/skills/ducter-deploy)
+1. **浏览器**　用微服管理员账号打开 Ducter，选择「使用懒猫管理员账号连接」，再点击「连接此浏览器」。配对成功后会自动打开 Ducter。
+2. **手机或 Mac**　从微服应用的「连接设备」入口选择「为另一台设备生成配对码」。在 Ducter 客户端选择连接已有的 Ducter，填入页面上的服务器地址和配对码。每台设备使用独立的配对码，10 分钟内有效。 [Ducter 客户端下载](https://github.com/wey-gu/ducter/releases/latest)
+3. **让 Mac 执行任务**　在 Mac 端连接成功后，从「你的设备」启用「让这台 Mac 也做事」，并在这台 Mac 上安装和登录 Codex、Claude Code 等需要的 AI Agent。其他系统的 Worker 安装方式见上游指南。 [上游部署指南](https://github.com/wey-gu/ducter/tree/main/skills/ducter-deploy)
+
+微服上的 Home 在后台保存和同步数据，即使当前没有本机 Agent 也可以配对。启动日志里的 Agent 提示对应 Home 本地的 AI 回复和任务能力。远程 Worker 使用自己机器上的 Agent。
 
 应用数据位于 `/lzcapp/var/home/.ducter`，与旧版使用同一路径。配对设备可在 Ducter 的设备界面撤销。浏览器通过懒猫登录后，附件和保存可使用网盘文件选择器。 [文件选择器文档](https://developer.lazycat.cloud/lazycat-file-picker-auto-intercept.html)
 

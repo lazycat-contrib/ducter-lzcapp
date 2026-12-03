@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "37 */6 * * *"
   workflow_dispatch:
+    inputs:
+      changelog:
+        description: Optional release notes for this run
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -21,6 +26,7 @@ jobs:
       config: .github/lazycat-action.yml
       keep-alive: true
       versioned-release-asset: true
+      changelog: ${{ inputs.changelog || '' }}
     secrets:
       LZC_API_HOST: ${{ secrets.LZC_API_HOST }}
       LZC_API_TOKEN: ${{ secrets.LZC_API_TOKEN }}

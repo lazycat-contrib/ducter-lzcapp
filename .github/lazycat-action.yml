@@ -34,9 +34,7 @@ release:
   use_github_release_notes: true
   store_changelog_format: plain
   changelog_template: |-
-    {{if eq .Version "0.1.154" -}}
-    更新到 Ducter 0.1.154。微服后台运行单实例 Home，手机与电脑可用配对码连接。登录懒猫后，网页附件和保存支持懒猫网盘。
-    {{else if .ReleaseNotes -}}
+    {{if .ReleaseNotes -}}
     {{.ReleaseNotes}}
     {{else -}}
     更新到 Ducter {{.Version}}。
@@ -60,8 +58,9 @@ stores:
       screenshot_pc_files:
         - .github/screenshots/pc-home.png
         - .github/screenshots/pc-devices.png
+        - .github/screenshots/pc-setup.png
       screenshot_mobile_files:
-        - .github/screenshots/mobile-pairing.png
+        - .github/screenshots/mobile-setup.png
         - .github/screenshots/mobile-home.png
         - .github/screenshots/mobile-devices.png
   private:

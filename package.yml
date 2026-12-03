@@ -16,3 +16,5 @@ locales:
   en:
     name: Ducter
     description: Host Ducter on your microserver, pair your phone or browser, and send tasks to AI agents on your own computers.
+    entries.main.title: Open Ducter
+    entries.setup.title: Connect a device
