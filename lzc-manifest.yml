@@ -1,7 +1,7 @@
 application:
   subdomain: ducter
   # upstream: ghcr.io/dockers-x/ducter:0.1.154
-  image: ghcr.io/dockers-x/ducter:0.1.154
+  image: registry.lazycat.cloud/czyt/dockers-x/ducter:c3302a50b260d3ba
   multi_instance: false
   background_task: true
   run_as: "1000:1000"
@@ -77,7 +77,6 @@ application:
               path: "/files/home/" + path.slice(prefix.length),
               query: "", use_target_host: true, timeout_ms: 120000, on_fail: "error"
             });
-
 usage: |
   Ducter Home 在微服后台运行。首次在应用容器内运行 ducter pair，获取一次性配对链接或配对码。
   在浏览器或手机端输入应用的 HTTPS 地址和配对码。配对码 10 分钟内有效，每台设备使用独立的配对码。
