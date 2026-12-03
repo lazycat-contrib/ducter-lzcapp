@@ -1,36 +1,86 @@
 application:
   subdomain: ducter
+  # upstream: ghcr.io/dockers-x/ducter:0.1.154
+  image: ghcr.io/dockers-x/ducter:0.1.154
   multi_instance: false
+  background_task: true
+  run_as: "1000:1000"
   public_path:
     - /
+  environment:
+    - HOME=/lzcapp/var/home
+    - DUCTER_HOST=127.0.0.1
+    - DUCTER_PORT=8080
+    - DUCTER_PUBLIC_URL=https://{{ .S.AppDomain }}
   upstreams:
     - location: /
-      # exec 裸应用：系统拉起 ducter 二进制， ducter 自己监听 127.0.0.1:8080
       backend: http://127.0.0.1:8080/
-      backend_launch_command: /lzcapp/pkg/content/ducter-launcher.sh
-      # web 客户端与设备配对均走 WebSocket
+      backend_launch_command: /usr/local/bin/start-ducter
       fix_websocket_header: true
+  injects:
+    - id: ducter-public-ingress
+      on: request
+      auth_required: false
+      when: ["/*"]
+      do:
+        # Ducter trusts direct loopback clients. Mark gateway requests as proxied.
+        - src: |
+            ctx.headers.set("X-Forwarded-Host", "{{ .S.AppDomain }}");
+    - id: ducter-file-picker
+      on: browser
+      auth_required: true
+      when: ["/app", "/app/*", "/pair"]
+      do:
+        - src: file:///lzcapp/pkg/content/lazycat-injects/lzc-file-chooser-inject.js
+          params:
+            fileBridgeRoot: /__lazycat_file_bridge
+    - id: ducter-file-bridge
+      on: request
+      auth_required: false
+      when: ["/__lazycat_file_bridge/*"]
+      do:
+        - src: |
+            const prefix = "/__lazycat_file_bridge/";
+            const path = ctx.request.path;
+            const domain = "{{ .S.AppDomain }}".toLowerCase();
+            const box = /^ducter\.([a-z0-9-]+\.heiyu\.space)$/.exec(domain);
+            const host = String(ctx.request.host || "").toLowerCase().split(":")[0];
+            const origin = ctx.headers.get("Origin");
+            const site = ctx.headers.get("Sec-Fetch-Site");
+            if (!ctx.safe_uid || !box || host !== domain ||
+                (site !== "same-origin" && origin !== "https://" + domain)) {
+              ctx.response.send(403, "Open the file picker from Ducter in LazyCat.");
+              return;
+            }
+            if (!["GET", "HEAD", "PUT"].includes(ctx.request.method)) {
+              ctx.response.send(405, "Unsupported file operation.");
+              return;
+            }
+            const invalidSegment = segment => {
+              for (let pass = 0; pass < 4; pass++) {
+                const decoded = segment.replace(/%(25|2e|2f|5c|00)/gi,
+                  (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+                if (decoded === segment) return segment === "." || segment === ".." || /[\/\\\0]/.test(segment);
+                segment = decoded;
+              }
+              return true;
+            };
+            if (!path.startsWith(prefix) || path.slice(prefix.length).split("/").some(invalidSegment)) {
+              ctx.response.send(400, "Invalid file path.");
+              return;
+            }
+            ctx.headers.del("Authorization");
+            ctx.headers.del("X-Ducter-Device");
+            ctx.headers.del("Origin");
+            ctx.headers.del("Referer");
+            ctx.proxy.to("https://file." + box[1], {
+              path: "/files/home/" + path.slice(prefix.length),
+              query: "", use_target_host: true, timeout_ms: 120000, on_fail: "error"
+            });
 
 usage: |
-  Ducter 是个人 AI 伙伴：跑在你自己的盒子（服务器）上，把任务交给
-  Claude Code、Codex 等 Agent 执行，完成或需要你拍板时回到对话找你。
-
-  【首次使用】
-  1. 打开应用，首次启动会自动做环境体检（git 等盒子自带）。
-  2. 安装并登录一个 AI Agent（三选一即可，任务都跑在你自己的账号/密钥上）：
-     - Claude Code：SSH 到盒子进入应用容器，运行 `claude auth login`，
-       在任意设备打开它给的链接登录；
-     - Codex：容器内运行 `codex login --device-auth`，输入显示的设备码；
-     - DeepSeek：把密钥写入容器内 ~/.ducter/keys.env（DEEPSEEK_API_KEY=…），
-       chmod 600。也支持首次打开应用时在「粘贴密钥」里直接填
-       DeepSeek/Kimi/GLM/OpenRouter/Gemini 等任意 OpenAI 兼容 Key。
-  3. 在网页对话里直接给伙伴派活；手机端可通过 `ducter pair` 生成的
-     配对码（10 分钟有效）连接网页客户端。
-
-  【说明】
-  - 任务与对话数据在应用数据目录（/lzcapp/var/home/.ducter），升级不丢。
-  - Agent 凭据同样保存在数据目录内，不会出现在对话里。
-  - 应用只监听容器内回环地址，外部访问一律经懒猫网关鉴权后转发。
-  - 上游 Apache-2.0 开源：https://github.com/wey-gu/ducter
-  - 本应用为 exec 裸应用打包（不引用 Docker 镜像），CI 构建时从上游
-    GitHub Release 下载二进制并校验 SHA256，仓库不存储二进制。
+  Ducter Home 在微服后台运行。首次在应用容器内运行 ducter pair，获取一次性配对链接或配对码。
+  在浏览器或手机端输入应用的 HTTPS 地址和配对码。配对码 10 分钟内有效，每台设备使用独立的配对码。
+  给电脑另生成一个配对码，在电脑上运行 ducter worker <应用 HTTPS 地址> --code <配对码>。在电脑上安装及登录要执行任务的 AI Agent。
+  如果需要 Ducter 直接回复聊天，在界面中配置支持的 API Key，让 Home 使用 pi。
+  登录懒猫后，网页附件和保存支持懒猫网盘。手机原生客户端使用设备自身的文件选择器。

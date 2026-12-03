@@ -1,23 +1,19 @@
-# ducter-lzcapp
+# Ducter for LazyCat
 
-[Ducter](https://github.com/wey-gu/ducter) 的懒猫微服（LazyCat）打包仓库 —— 个人 AI 伙伴：跑在自己的服务器上，把任务交给 Claude Code、Codex 等 Agent 执行，完成或需要拍板时回到对话找你。
+Ducter Home 在懒猫微服后台运行，集中保存对话、任务和设备状态。浏览器、手机与 Worker 通过 Ducter 自带的一次性配对码连接。这个包为公开访问的单实例，需要懒猫系统 1.6.0 或更高版本。 [Ducter 上游](https://github.com/wey-gu/ducter)
 
-## 打包方式
+## 配对和使用
 
-- **exec 裸应用**：不引用 Docker 镜像，LPK 内含上游 GitHub Release 的 Linux 二进制（Bun 单文件可执行，x64/arm64）。
-- **仓库不存储二进制**：`build.sh` 在构建时按 `package.yml` 的版本下载 `ducter-<version>-linux-<arch>.tar.gz`，并用上游 `SHA256SUMS.txt` 校验 SHA-256，再解包进 `dist/`。
-- CI（[ca-x/lazycat-github-action](https://github.com/ca-x/lazycat-github-action)）每 6 小时跟随上游 release 自动发版，发布到喵喵商店并附版本化 GitHub Release LPK。
+1. 启动应用，在应用容器里执行 `ducter pair`。开发或部署时，也可在本仓库运行 `lzc-cli project exec -w / -t false -- ducter pair`。
+2. 在浏览器或 Ducter 手机端打开配对链接，或手动输入微服上显示的应用 HTTPS 地址和配对码。每个配对码可使用一次，10 分钟内有效。
+3. 在另一台电脑上安装 Ducter，并生成独立的配对码，运行 `ducter worker <应用 HTTPS 地址> --code <配对码>`。在这台电脑安装并登录 Codex、Claude Code 等所需 Agent，再从 Ducter 界面选择它执行任务。
+4. 如需让 Home 上的 Ducter 直接回复聊天，可在界面填写支持的模型 API Key。Ducter 会在需要时准备 pi 的运行环境。 [上游部署指南](https://github.com/wey-gu/ducter/tree/main/skills/ducter-deploy)
 
-## 本地构建
+应用数据位于 `/lzcapp/var/home/.ducter`，与旧版使用同一路径。配对设备可在 Ducter 的设备界面撤销。浏览器通过懒猫登录后，附件和保存可使用网盘文件选择器。 [文件选择器文档](https://developer.lazycat.cloud/lazycat-file-picker-auto-intercept.html)
 
-```sh
-npm install -g @lazycatcloud/lzc-cli
-lzc-cli project build -o ducter.lpk
-```
+## 打包与更新
 
-## 运行要点
+- 上游 Linux 二进制依赖 glibc。镜像仓库校验发布包的 SHA256，将二进制装入 Debian 镜像，再验证服务启动和未配对的 API 请求。 [Docker 镜像](https://github.com/dockers-x/ducter)
+- 懒猫工作流每 6 小时检查稳定镜像版本，将镜像复制到懒猫仓库并生成 `community.lazycat.app.ducter-v<version>.lpk`，发布到喵喵商店并提交官方商店审核。已有的官方待审版本会按工作流的审核规则处理。 [GitHub Releases](https://github.com/lazycat-contrib/ducter-lzcapp/releases)
 
-- 启动命令为 `ducter-launcher.sh`：设置 `HOME=/lzcapp/var/home`、`DUCTER_PORT=8080`、`DUCTER_HOST=127.0.0.1`（仅监听回环，外部访问全部经懒猫网关鉴权转发），再 `exec ducter up --headless`。
-- 首次使用需在容器内登录一个 AI Agent（`claude auth login` / `codex login --device-auth` / DeepSeek Key），或首次打开应用时直接粘贴 OpenAI 兼容 Key。
-- 数据（对话、任务、Agent 凭据）在 `/lzcapp/var/home/.ducter`，升级不丢。
-- 上游 Apache-2.0；本仓库仅做打包适配。
+商店截图在 [`.github/screenshots`](.github/screenshots)。

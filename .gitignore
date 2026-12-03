@@ -1,3 +1,4 @@
 dist/
+.lazycat-action/
 .lazycat-build/
 *.lpk

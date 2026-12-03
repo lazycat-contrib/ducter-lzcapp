@@ -1,5 +1,4 @@
-buildscript: ./build.sh
 manifest: ./lzc-manifest.yml
-contentdir: ./dist
-pkgout: ./
+contentdir: ./content
+pkgout: ./.lazycat-build
 icon: ./icon.png
