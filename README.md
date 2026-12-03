@@ -4,8 +4,8 @@ Ducter Home 在懒猫微服后台运行，集中保存对话、任务和设备�
 
 ## 配对和使用
 
-1. **显示配对码**　用微服管理员账号打开 Ducter 的「连接设备」。页面会直接显示服务器地址和配对码。每个配对码 10 分钟内有效，仅可使用一次。连接下一台设备时，点击「生成新配对码」。
-2. **浏览器和手机**　在网页点击「连接此浏览器」，或者在手机 App 中填写页面上的地址和配对码。浏览器配对后可直接从微服启动器选择「打开 Ducter」。 [Ducter 客户端下载](https://github.com/wey-gu/ducter/releases/latest)
+1. **显示配对码**　用微服管理员账号从懒猫启动器打开 Ducter 的「连接设备」。页面会直接显示服务器地址和配对码。每个配对码 10 分钟内有效，仅可使用一次。连接下一台设备时，点击「生成新配对码」。
+2. **浏览器和手机**　在发码页点击「连接此浏览器」，或把配对码填入公开网址上的 Ducter 网页。手机 App 中填写服务器地址和配对码。浏览器配对后，访问同一个公开网址即可打开 Ducter。 [Ducter 客户端下载](https://github.com/wey-gu/ducter/releases/latest)
 3. **桌面 Worker**　在要执行任务的电脑上安装 Ducter，复制配对页生成的 `ducter worker https://ducter.<微服名称>.heiyu.space --code <配对码>` 命令并在电脑上运行。Codex、Claude Code 等 AI Agent 也在这台电脑上安装和登录。 [上游部署指南](https://github.com/wey-gu/ducter/tree/main/skills/ducter-deploy)
 
 微服上的 Home 在后台保存和同步数据，即使当前没有本机 Agent 也可以配对。启动日志里的 Agent 提示对应 Home 本地的 AI 回复和任务能力。远程 Worker 使用自己机器上的 Agent。

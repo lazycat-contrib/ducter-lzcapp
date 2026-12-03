@@ -38,12 +38,6 @@ application:
         # A gateway request is always remote to Ducter.
         - src: |
             ctx.headers.set("X-Forwarded-Host", "{{ .S.AppDomain }}");
-            if (ctx.request.path === "/" && ctx.request.method === "GET") {
-              ctx.response.send(302, "", {
-                location: "/__lazycat_setup", headers: { "Cache-Control": "no-store" }
-              });
-              return;
-            }
     - id: ducter-pairing-link
       on: browser
       auth_required: false
@@ -102,7 +96,8 @@ application:
               query: "", use_target_host: true, timeout_ms: 120000, on_fail: "error"
             });
 usage: |
-  用微服管理员账号打开 Ducter，页面会显示服务器地址和配对码。浏览器可直接点击「连接此浏览器」，手机端可填写这组地址和配对码。
+  用微服管理员账号从懒猫启动器打开 Ducter 的「连接设备」，查看服务器地址和一次性配对码。
+  在发码页可点击「连接此浏览器」。从公开网址访问的浏览器可在 Ducter 网页填写配对码，手机端可填写服务器地址和配对码。
   要让电脑执行任务，把配对页上的 ducter worker 命令复制到这台电脑运行，并在电脑上安装和登录所需的 AI Agent。
   每个配对码只能用一次，10 分钟内有效。连接下一台设备时，点击「生成新配对码」。已配对的浏览器可从启动器选择「打开 Ducter」。
   微服上的 Home 负责保存和同步。
