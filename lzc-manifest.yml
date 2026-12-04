@@ -1,7 +1,7 @@
 application:
   subdomain: ducter
-  # upstream: ghcr.io/dockers-x/ducter:0.1.171
-  image: ghcr.1ms.run/dockers-x/ducter:0.1.171
+  # upstream: ghcr.io/dockers-x/ducter:0.1.175
+  image: ghcr.1ms.run/dockers-x/ducter:0.1.175
   multi_instance: false
   background_task: true
   run_as: "1000:1000"
