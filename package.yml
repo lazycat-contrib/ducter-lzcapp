@@ -1,5 +1,5 @@
 package: community.lazycat.app.ducter
-version: 0.1.199
+version: 0.1.200
 name: Ducter
 description: 在微服运行 Ducter Home，从手机或浏览器配对连接，把任务交给自己电脑上的 AI Agent。
 min_os_version: 1.6.0
